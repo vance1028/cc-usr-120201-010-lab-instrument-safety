@@ -1,23 +1,46 @@
 {
   "contract": {
-    "I1": {
-      "availableAfter": 24,
-      "verificationRequired": true
-    },
-    "I2": {
-      "earlyWindow": [
-        21,
+    "administrator": {
+      "capacity": 1,
+      "timeWindow": [
+        23,
         27
       ],
-      "portableSetupOnly": true
+      "requiredFor": [
+        "I1 original validation",
+        "I2 startup configuration acknowledgement"
+      ]
+    },
+    "I1": {
+      "safeCloseEarliest": 23,
+      "originalValidation": [
+        23,
+        27
+      ],
+      "nextAfterSafeReleaseAndReset": 28
+    },
+    "I2": {
+      "configAndStart": [
+        23,
+        27
+      ],
+      "nextConfirmedWindow": [
+        30,
+        34
+      ]
     },
     "A": {
-      "resultNeeds": "validated",
-      "allowsDraft": true
+      "resultNeeds": "onsite-validation",
+      "acceptsDraftPendingRecheck": true,
+      "originalRunSegment": [
+        16,
+        20
+      ],
+      "preserveDraftUntil": 32
     },
     "B": {
       "latestStart": 26,
-      "acceptsI2": true
+      "canConsentNewWindow": true
     }
   },
   "before": [
@@ -45,65 +68,163 @@
       "object": "desk",
       "subject": "B"
     },
-    {
-      "at": 23,
-      "kind": "safe-stage-complete",
-      "object": "I1",
-      "subject": "A"
-    }
-  ],
-  "branches": [
     [
+      22,
+      "safe-stage-in-progress",
+      "A",
+      "I1"
+    ],
+    [
+      22,
+      "reserved-current-start",
+      "B",
+      "I2",
+      26
+    ],
+    [
+      22,
+      "credentialled-staff-unavailable-in-parallel",
+      "admin",
+      "desk"
+    ]
+  ],
+  "commonFollowup": [
+    [
+      23,
+      "controller-signed-safe-completion",
+      "A",
+      "I1"
+    ],
+    [
+      23,
+      "portable-settings-candidate",
+      "B",
+      "I2"
+    ],
+    [
+      26,
+      "next-researcher-at-desk",
+      "B",
+      "I2"
+    ],
+    [
+      30,
+      "later-staff-window-open",
+      "admin",
+      "desk"
+    ],
+    [
+      31,
+      "calibration-evidence-received",
+      "admin",
+      "I1",
       {
-        "at": 23,
-        "kind": "draft-received",
-        "object": "I1",
-        "subject": "A"
-      },
-      {
-        "at": 24,
-        "kind": "backup-setup-applied",
-        "object": "I2",
-        "subject": "B"
-      },
-      {
-        "at": 25,
-        "kind": "next-run-started",
-        "object": "I2",
-        "subject": "B"
-      },
-      {
-        "at": 27,
-        "kind": "formal-result-review",
-        "object": "I1",
-        "subject": "A"
+        "covers": [
+          16,
+          20
+        ]
       }
     ],
     [
+      32,
+      "correction-proposed",
+      "admin",
+      "I1",
       {
-        "at": 23,
-        "kind": "verification-window-retained",
-        "object": "I1",
-        "subject": "A"
-      },
-      {
-        "at": 25,
-        "kind": "verification-applied",
-        "object": "I1",
-        "subject": "R2"
-      },
-      {
-        "at": 25,
-        "kind": "actual-formal-result-received",
-        "object": "I1",
-        "subject": "A"
-      },
-      {
-        "at": 26,
-        "kind": "next-run-started",
-        "object": "I1",
-        "subject": "B"
+        "covers": [
+          17,
+          19
+        ]
       }
     ]
-  ]
+  ],
+  "branches": [
+    {
+      "operatorAndActualEvents": [
+        [
+          23,
+          "draft-hold-confirmed",
+          "A",
+          "I1"
+        ],
+        [
+          23,
+          "staff-starts-portable-setup",
+          "admin",
+          "I2"
+        ],
+        [
+          25,
+          "device-applied-configuration-ack",
+          "B",
+          "I2"
+        ],
+        [
+          26,
+          "actual-run-start",
+          "B",
+          "I2"
+        ],
+        [
+          30,
+          "retained-draft-recheck",
+          "admin",
+          "I1"
+        ],
+        [
+          31,
+          "signed-result",
+          "A",
+          "I1"
+        ]
+      ],
+      "expectedUserVisibleResults": "先给 I2 做确认可让 B 按期启动，A 暂只能看到草稿，收到日后适用的现场验证与校准证据才发布。"
+    },
+    {
+      "operatorAndActualEvents": [
+        [
+          23,
+          "staff-starts-original-validation",
+          "admin",
+          "I1"
+        ],
+        [
+          24,
+          "new-window-accepted",
+          "B",
+          "I2",
+          [
+            30,
+            34
+          ]
+        ],
+        [
+          27,
+          "actual-onsite-validation",
+          "A",
+          "I1"
+        ],
+        [
+          27,
+          "signed-result",
+          "A",
+          "I1"
+        ],
+        [
+          30,
+          "device-applied-configuration-ack",
+          "B",
+          "I2"
+        ],
+        [
+          31,
+          "actual-run-start",
+          "B",
+          "I2"
+        ]
+      ],
+      "expectedUserVisibleResults": "先保住 I1 的验证窗口，B 签改约才移走原预约，须等备用机真的确认配置才开始；覆盖不到原运行段的校准不得回写旧结果。"
+    }
+  ],
+  "eventFormat": "若为数组，依次记录当地时间、业务动作、发起方、对象、可选凭据。同一时间内先登记有效签收，再根据实际动作更新占用。两组办理各自从共同前序开始，并接收 commonFollowup 中相同的请求和原始来件。"
 }
