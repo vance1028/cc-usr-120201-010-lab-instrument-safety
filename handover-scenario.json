@@ -17,7 +17,7 @@
         23,
         27
       ],
-      "nextAfterSafeReleaseAndReset": 28
+      "earliestNextStartAfterProofAndReset": 28
     },
     "I2": {
       "configAndStart": [
@@ -136,8 +136,15 @@
           19
         ]
       }
+    ],
+    [
+      28,
+      "physical-release-and-reset-confirmed",
+      "admin",
+      "I1"
     ]
   ],
+  "eventFormat": "若为数组，依次记录当地时间、业务动作、发起方、对象、可选凭据。同一时间内先登记有效签收，再根据实际动作更新占用。两组办理各自从共同前序开始，并接收 commonFollowup 中相同的请求和原始来件。",
   "branches": [
     {
       "operatorAndActualEvents": [
@@ -206,7 +213,7 @@
         ],
         [
           27,
-          "signed-result",
+          "onsite-validation-complete-draft-awaits-calibration",
           "A",
           "I1"
         ],
@@ -218,13 +225,18 @@
         ],
         [
           31,
+          "signed-result-after-coverage-check",
+          "A",
+          "I1"
+        ],
+        [
+          31,
           "actual-run-start",
           "B",
           "I2"
         ]
       ],
-      "expectedUserVisibleResults": "先保住 I1 的验证窗口，B 签改约才移走原预约，须等备用机真的确认配置才开始；覆盖不到原运行段的校准不得回写旧结果。"
+      "expectedUserVisibleResults": "先验证 I1 可保住原现场办理，草稿到 31 收到覆盖原阶段的证明后才签发。B 签改约，备用机配置生效才能开始。I1 要等实际安全释放及复位才可再启动；覆盖不足的更正不回写已签结果。"
     }
-  ],
-  "eventFormat": "若为数组，依次记录当地时间、业务动作、发起方、对象、可选凭据。同一时间内先登记有效签收，再根据实际动作更新占用。两组办理各自从共同前序开始，并接收 commonFollowup 中相同的请求和原始来件。"
+  ]
 }
