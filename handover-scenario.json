@@ -1,0 +1,109 @@
+{
+  "contract": {
+    "I1": {
+      "availableAfter": 24,
+      "verificationRequired": true
+    },
+    "I2": {
+      "earlyWindow": [
+        21,
+        27
+      ],
+      "portableSetupOnly": true
+    },
+    "A": {
+      "resultNeeds": "validated",
+      "allowsDraft": true
+    },
+    "B": {
+      "latestStart": 26,
+      "acceptsI2": true
+    }
+  },
+  "before": [
+    {
+      "at": 16,
+      "kind": "run-started",
+      "object": "I1",
+      "subject": "A"
+    },
+    {
+      "at": 20,
+      "kind": "calibration-revision",
+      "object": "I1",
+      "subject": "R2"
+    },
+    {
+      "at": 20,
+      "kind": "coordinator-offline",
+      "object": "I1",
+      "subject": "A"
+    },
+    {
+      "at": 21,
+      "kind": "second-lab-arrived",
+      "object": "desk",
+      "subject": "B"
+    },
+    {
+      "at": 23,
+      "kind": "safe-stage-complete",
+      "object": "I1",
+      "subject": "A"
+    }
+  ],
+  "branches": [
+    [
+      {
+        "at": 23,
+        "kind": "draft-received",
+        "object": "I1",
+        "subject": "A"
+      },
+      {
+        "at": 24,
+        "kind": "backup-setup-applied",
+        "object": "I2",
+        "subject": "B"
+      },
+      {
+        "at": 25,
+        "kind": "next-run-started",
+        "object": "I2",
+        "subject": "B"
+      },
+      {
+        "at": 27,
+        "kind": "formal-result-review",
+        "object": "I1",
+        "subject": "A"
+      }
+    ],
+    [
+      {
+        "at": 23,
+        "kind": "verification-window-retained",
+        "object": "I1",
+        "subject": "A"
+      },
+      {
+        "at": 25,
+        "kind": "verification-applied",
+        "object": "I1",
+        "subject": "R2"
+      },
+      {
+        "at": 25,
+        "kind": "actual-formal-result-received",
+        "object": "I1",
+        "subject": "A"
+      },
+      {
+        "at": 26,
+        "kind": "next-run-started",
+        "object": "I1",
+        "subject": "B"
+      }
+    ]
+  ]
+}
